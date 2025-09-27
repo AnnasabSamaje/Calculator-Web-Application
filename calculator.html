@@ -1,0 +1,158 @@
+<!-- calculator.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>DOM Calculator</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      background: #f3f3f3;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .calculator {
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.1);
+      padding: 20px;
+      width: 260px;
+    }
+
+    #display {
+      width: 100%;
+      height: 40px;
+      font-size: 24px;
+      margin-bottom: 15px;
+      text-align: right;
+      padding: 5px 10px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    button {
+      padding: 20px;
+      font-size: 18px;
+      border: none;
+      background: #e0e0e0;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    button:hover {
+      background: #d5d5d5;
+    }
+
+    #equals {
+      grid-column: span 4;
+      background: #4CAF50;
+      color: white;
+    }
+
+    #equals:hover {
+      background: #45A049;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="calculator">
+    <input type="text" id="display" disabled />
+    <div class="buttons">
+      <button data-key="7">7</button>
+      <button data-key="8">8</button>
+      <button data-key="9">9</button>
+      <button data-key="/">/</button>
+
+      <button data-key="4">4</button>
+      <button data-key="5">5</button>
+      <button data-key="6">6</button>
+      <button data-key="*">*</button>
+
+      <button data-key="1">1</button>
+      <button data-key="2">2</button>
+      <button data-key="3">3</button>
+      <button data-key="-">-</button>
+
+      <button data-key="0">0</button>
+      <button data-key=".">.</button>
+      <button data-key="C">C</button>
+      <button data-key="+">+</button>
+
+      <button id="equals" data-key="=">=</button>
+    </div>
+  </div>
+
+  <script>
+    const display = document.getElementById('display');
+    const buttons = document.querySelectorAll('button');
+    const equals = document.getElementById('equals');
+
+    let input = '';
+
+    function updateDisplay(value) {
+      display.value = value;
+    }
+
+    function clearInput() {
+      input = '';
+      updateDisplay('');
+    }
+
+    function calculate() {
+      try {
+        const result = eval(input);
+        if (!isFinite(result)) {
+          throw new Error("Invalid Calculation");
+        }
+        input = result.toString();
+        updateDisplay(input);
+      } catch (err) {
+        updateDisplay('Error');
+        input = '';
+      }
+    }
+
+    buttons.forEach(button => {
+      button.addEventListener('click', () => {
+        const key = button.getAttribute('data-key');
+
+        if (key === 'C') {
+          clearInput();
+        } else if (key === '=') {
+          calculate();
+        } else {
+          input += key;
+          updateDisplay(input);
+        }
+      });
+    });
+
+    // Keyboard Support
+    document.addEventListener('keydown', (e) => {
+      const validKeys = '0123456789/*-+.';
+      if (validKeys.includes(e.key)) {
+        input += e.key;
+        updateDisplay(input);
+      } else if (e.key === 'Enter') {
+        calculate();
+      } else if (e.key === 'Backspace') {
+        input = input.slice(0, -1);
+        updateDisplay(input);
+      } else if (e.key.toUpperCase() === 'C') {
+        clearInput();
+      }
+    });
+  </script>
+</body>
+</html>
